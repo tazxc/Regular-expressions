@@ -9,15 +9,14 @@ with open("phonebook_raw.csv", encoding="utf-8") as f:
     contacts_list = list(rows)
 
 
-
 for contact in contacts_list[1:]:
     fio = " ".join(contact[:3]).split()
 
-    contact[:3] = fio[:3]
+   
+    fio += ["", "", ""]
 
-    
-    while len(contact) < 7:
-        contact.append("")
+   
+    contact[0], contact[1], contact[2] = fio[0], fio[1], fio[2]
 
 
 
@@ -25,7 +24,7 @@ def normalize_phone(phone):
     if not phone:
         return phone
 
-    
+
     extension = re.search(
         r'(?:доб\.?|доп\.?|ext\.?)\s*(\d+)',
         phone,
@@ -34,7 +33,6 @@ def normalize_phone(phone):
 
     extension_number = extension.group(1) if extension else None
 
-    
     main_phone = re.sub(
         r'(?:доб\.?|доп\.?|ext\.?)\s*\d+',
         '',
@@ -42,14 +40,11 @@ def normalize_phone(phone):
         flags=re.IGNORECASE
     )
 
-    
     digits = re.sub(r'\D', '', main_phone)
 
-    
     if len(digits) == 11 and digits[0] in ('7', '8'):
         digits = digits[1:]
 
-    
     if len(digits) == 10:
         result = (
             f"+7({digits[:3]})"
@@ -70,11 +65,9 @@ for contact in contacts_list[1:]:
     contact[5] = normalize_phone(contact[5])
 
 
-
 unique_contacts = {}
 
 for contact in contacts_list[1:]:
-    
     key = (contact[0], contact[1])
 
     if key not in unique_contacts:
@@ -86,7 +79,6 @@ for contact in contacts_list[1:]:
         for i in range(len(contact)):
             if not existing_contact[i] and contact[i]:
                 existing_contact[i] = contact[i]
-
 
 
 contacts_list = [contacts_list[0]] + list(unique_contacts.values())
